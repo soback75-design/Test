@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spoiler - Geheimnis</title>
+  <style>
+    :root{--accent1:#9b4bb0;--accent2:#c86fbf;}
+    body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#020003,#0b0610);color:#eee;min-height:100vh;overflow-x:hidden;}
+    .container{max-width:920px;margin:72px auto;padding:36px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;}
+    h1{margin:0 0 8px;font-size:34px;letter-spacing:1px}
+    p.lead{opacity:0.92;line-height:1.45}
+    #music-toggle{position:fixed;bottom:20px;left:18px;font-size:18px;cursor:pointer;background:rgba(0,0,0,0.45);color:white;border-radius:10px;padding:8px 10px;z-index:9998;display:flex;align-items:center;gap:8px}
+    #rose-button{position:fixed;bottom:20px;right:20px;width:64px;height:64px;border-radius:50%;background-image:url('%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20x2=%271%27%20y1=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23ff9bd1%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%237b3f7a%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform=%27translate(50,50)%20scale(0.9)%27%3E%3Cpath%20d=%27M0,-30%20C10,-25%2018,-10%2010,0%20C20,-5%2030,5%2020,20%20C10,35%20-10,30%20-20,20%20C-30,10%20-20,-5%20-10,0%20C-2,-10%20-10,-25%200,-30%20Z%27%20fill=%27url(%23g)%27%20stroke=%27%234b0b3b%27%20stroke-width=%271.2%27/%3E%3C/g%3E%3C/svg%3E');background-size:60% 60%;background-repeat:no-repeat;background-position:center;box-shadow:0 8px 28px rgba(123,63,122,0.12);cursor:pointer;z-index:10001;filter:drop-shadow(0 0 10px rgba(200,100,200,0.12));animation:rb 2500ms ease-in-out infinite;}
+    @keyframes rb{0%{transform:scale(1);}50%{transform:scale(1.06);}100%{transform:scale(1);}}
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,1,2,0.6), rgba(6,3,8,0.6));backdrop-filter: blur(4px);z-index:10002;opacity:0;pointer-events:none;transition:opacity .36s ease, transform .36s ease}
+    .overlay.open{opacity:1;pointer-events:auto}
+    .popup{width:100%;max-width:560px;padding:24px;border-radius:12px;background:linear-gradient(180deg, rgba(18,6,22,0.98), rgba(12,4,18,0.96));box-shadow:0 30px 80px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.04);transform:translateY(6vh);transition:transform .5s cubic-bezier(.2,.9,.3,1);}
+    .overlay.open .popup{transform:translateY(0);}
+    .popup h3{margin:0 0 8px;font-size:20px;color:var(--accent1)}
+    .popup p{margin:0 0 10px;opacity:0.95}
+    .popup input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:rgba(0,0,0,0.28);color:#fff;margin-bottom:12px}
+    .popup .actions{display:flex;gap:8px;align-items:center}
+    .btn{padding:10px 14px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    .spoiler{max-width:900px;margin:28px auto;padding:22px;background:linear-gradient(180deg, rgba(6,2,8,0.6), rgba(10,3,12,0.72));border-radius:10px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 40px rgba(0,0,0,0.6);opacity:0;transform:translateY(18px);transition:opacity .9s ease, transform .9s ease;}
+    .spoiler.open{opacity:1;transform:translateY(0);}
+    .spoiler h4{margin:0 0 10px;color:var(--accent2)}
+    .spoiler p{line-height:1.6;color:#f2eaf4}
+
+    .petal{position:fixed;width:30px;height:30px;background-image:url('%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20x2=%271%27%20y1=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23ff9bd1%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%237b3f7a%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform=%27translate(50,50)%20scale(0.9)%27%3E%3Cpath%20d=%27M0,-30%20C10,-25%2018,-10%2010,0%20C20,-5%2030,5%2020,20%20C10,35%20-10,30%20-20,20%20C-30,10%20-20,-5%20-10,0%20C-2,-10%20-10,-25%200,-30%20Z%27%20fill=%27url(%23g)%27%20stroke=%27%234b0b3b%27%20stroke-width=%271.2%27/%3E%3C/g%3E%3C/svg%3E');background-size:contain;pointer-events:none;z-index:9999;opacity:0.95;will-change:transform,top,left,opacity;}
+
+    @keyframes fall{0%{transform:translateY(-10vh) rotate(0deg) scale(0.9);opacity:0}10%{opacity:1}100%{transform:translateY(110vh) rotate(360deg) scale(1.0);opacity:0.95}}
+    @media(max-width:600px){ .container{margin:36px 12px;padding:18px} #rose-button{width:56px;height:56px} #music-toggle{left:12px;bottom:12px} }
+  </style>
+</head>
+<body>
+  <audio id="bg-music" src="musik.wav" loop></audio>
+  <div class="container">
+    <h1>Spoiler</h1>
+    <p class="lead">Eine kleine, mystische Seite mit einem verborgenen Kapitel. Öffne es, wenn du bereit bist.</p>
+    <div style="margin-top:18px;">
+      <button id="open-spoiler-simple" class="btn">Spoiler öffnen (normale Version)</button>
+    </div>
+    <div style="height:420px"></div>
+  </div>
+
+  <div id="music-toggle">🔊 <span style="font-size:13px">Sound</span></div>
+  <div id="rose-button" title="Ein Geheimnis..."></div>
+
+  <div id="secret-overlay" class="overlay" aria-hidden="true">
+    <div class="popup" role="dialog" aria-modal="true" aria-label="Geheime Frage">
+      <h3>Was sah er in ihr, das sie selbst nicht sehen konnte?</h3>
+      <!-- HIER NAME EINFÜGEN -->
+      <p>Gib kurz eine Antwort ein. Schlüsselwörter wie <em>lieben</em> und <em>konnte</em> werden erkannt.</p>
+      <input id="secret-input" placeholder="Deine Antwort..." aria-label="Antwort eingeben" />
+      <div class="actions">
+        <button id="secret-submit" class="btn">Prüfen</button>
+        <button id="secret-cancel" class="btn ghost">Abbrechen</button>
+      </div>
+      <div style="margin-top:8px;font-size:13px;opacity:0.85">Tipp: Formulierungen wie "lieben konnte", "noch lieben", "sie konnte lieben" werden akzeptiert.</div>
+    </div>
+  </div>
+
+  <div id="spoiler-placeholder"></div>
+
+  <script>
+    (function(){
+      const audio = document.getElementById('bg-music');
+      const musicToggle = document.getElementById('music-toggle');
+      const roseBtn = document.getElementById('rose-button');
+      const overlay = document.getElementById('secret-overlay');
+      const input = document.getElementById('secret-input');
+      const submit = document.getElementById('secret-submit');
+      const cancel = document.getElementById('secret-cancel');
+      const spoilerPlaceholder = document.getElementById('spoiler-placeholder');
+
+      let targetVolume = 0.35;
+      audio.volume = 0.0;
+
+      function fadeInAudio(){ let vol = audio.volume; const id = setInterval(()=>{ if(vol < targetVolume){ vol = Math.min(targetVolume, vol + 0.02); audio.volume = vol; } else clearInterval(id); }, 120); }
+
+      // Try autoplay on load
+      window.addEventListener('load', ()=>{
+        audio.play().then(()=>{ fadeInAudio(); musicToggle.innerHTML = '🔊 <span style="font-size:13px">Sound</span>'; }).catch(()=>{ musicToggle.style.animation = 'blink 1s infinite'; });
+      });
+
+      musicToggle.addEventListener('click', ()=>{
+        if(!audio.paused){ audio.pause(); musicToggle.innerHTML = '🔇 <span style="font-size:13px">Sound</span>'; }
+        else{ audio.play().then(()=>{ fadeInAudio(); musicToggle.innerHTML = '🔊 <span style="font-size:13px">Sound</span>'; musicToggle.style.animation='none'; }).catch(()=>{ musicToggle.style.animation='blink 1s infinite'; }); }
+      });
+
+      function openOverlay(){ overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); setTimeout(()=>{ input.focus(); },200); }
+      function closeOverlay(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); input.value=''; }
+
+      roseBtn.addEventListener('click', openOverlay);
+      cancel.addEventListener('click', closeOverlay);
+
+      function isAcceptableAnswer(text){
+        if(!text) return false;
+        const s = text.toLowerCase();
+        if(s.includes('lieben') && (s.includes('konn') || s.includes('noch') || s.includes('konnte'))) return true;
+        if(s.includes('konnte') && s.includes('lieben')) return true;
+        if(s.includes('noch') && s.includes('lieben')) return true;
+        const keywords = ['lieben konnte','konnte lieben','noch lieben','noch lieben konnte','sie konnte lieben','sie konnte noch lieben'];
+        for(let k of keywords) if(s.includes(k)) return true;
+        return false;
+      }
+
+      submit.addEventListener('click', ()=>{
+        const val = input.value.trim();
+        if(isAcceptableAnswer(val)){
+          closeOverlay();
+          revealSecretSpoiler();
+        } else {
+          submit.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:420});
+        }
+      });
+
+      input.addEventListener('keydown',(e)=>{ if(e.key==='Enter') submit.click(); });
+
+      function playGlock(){ try{ const g = new Audio('glock.wav'); g.volume = 0.6; g.play().catch(()=>{}); }catch(e){} }
+
+      function revealSecretSpoiler(){
+        if(document.getElementById('secret-spoiler')) return;
+        const div = document.createElement('div');
+        div.className = 'spoiler open';
+        div.id = 'secret-spoiler';
+        div.innerHTML = `
+          <h4>Kapitel 8: Die toxische Beziehung (Teil 2)</h4>
+          <p><em>Antwort (sinngemäß):</em> Er sah, dass sie immer noch jemand war, der lieben konnte – trotz allem, was passiert war. Und genau das machte ihr mehr Angst als jeder Schmerz davor.</p>
+          <p>Er sagte, sie gehöre ihm. Und sie lächelte - nicht, weil sie es glaubte, sondern weil sie wusste, dass ihr Schweigen sie schützen würde. In jener Nacht lernte sie, dass Angst viele Gesichter haben kann. Manche flüstern, manche befehlen. Doch selbst als ihre Welt immer enger wurde, hielt sie an einem Gedanken fest: Wenn sie still genug blieb, konnte sie vielleicht entkommen. Und irgendwann, als niemand mehr hinsah, tat sie es.</p>
+        `;
+        spoilerPlaceholder.appendChild(div);
+        setTimeout(()=>{ div.scrollIntoView({behavior:'smooth', block:'center'}); }, 140);
+        playGlock();
+        createPetals(26);
+      }
+
+      function createPetals(count){
+        for(let i=0;i<count;i++){
+          const p = document.createElement('div');
+          p.className='petal';
+          const startLeft = Math.random()*100;
+          const startTop = -10 - Math.random()*30;
+          p.style.left = startLeft + 'vw';
+          p.style.top = startTop + 'vh';
+          const delay = Math.random()*1.8;
+          const dur = 4 + Math.random()*6;
+          const rot = Math.random()*360;
+          p.style.transform = 'rotate('+rot+'deg)';
+          p.style.animation = 'fall '+dur+'s cubic-bezier(.2,.7,.3,1) '+delay+'s forwards';
+          document.body.appendChild(p);
+          let t=0;
+          const interval = setInterval(()=>{
+            t += 0.16;
+            const dx = Math.sin((t + i)*0.7) * (8 + Math.random()*12);
+            p.style.left = (startLeft + dx) + 'vw';
+          }, 160);
+          setTimeout(()=>{ clearInterval(interval); p.remove(); }, (dur + delay)*1000 + 600);
+        }
+      }
+
+      document.getElementById('open-spoiler-simple').addEventListener('click', ()=>{
+        if(document.getElementById('simple-spoiler')) return;
+        const s = document.createElement('div');
+        s.className='spoiler open';
+        s.id='simple-spoiler';
+        s.innerHTML = `<h4>Spoiler</h4><p>Dies ist eine normale Spoiler-Anzeige. Der geheime Bereich ist separat.</p>`;
+        spoilerPlaceholder.appendChild(s);
+        s.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+
+      document.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); } });
+
+    })();
+  </script>
+</body>
+</html>
